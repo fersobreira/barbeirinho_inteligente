@@ -1,0 +1,7 @@
+
+# Ambiente e dados locais
+.env
+*.bak-*
+db.sqlite3
+staticfiles/
+media/
