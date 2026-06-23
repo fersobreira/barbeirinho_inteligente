@@ -15,65 +15,53 @@ Sistema web completo para barbearia desenvolvido com Python/Django.
 
 ## Como rodar
 
-### 1. Clone ou baixe o projeto
+Este projeto deve ser operado pelo Docker Compose oficial em [docker-compose.yml](/config/workspace/apps/barbearia/docker-compose.yml), com PostgreSQL e publicação pública via Traefik em `https://barbeiro.encontrei.cloud`.
+
+### Subir ou reaplicar a aplicação oficial
 
 ```bash
-cd c:\ambiente_python\barbearia
+cd /config/workspace/apps/barbearia
+docker compose up -d --build --force-recreate barbearia_web
 ```
 
-### 2. Crie e ative o ambiente virtual
+### Verificar logs do container web
 
 ```bash
-python -m venv venv
-# Windows:
-.\venv\Scripts\activate
-# Linux/Mac:
-source venv/bin/activate
+docker logs --tail=120 barbearia_web
 ```
 
-### 3. Instale as dependências
+### Rodar comandos Django no container oficial
 
 ```bash
-pip install -r requirements.txt
+cd /config/workspace/apps/barbearia
+docker compose exec barbearia_web python manage.py migrate --noinput
+docker compose exec barbearia_web python manage.py seed_data
+docker compose exec barbearia_web python manage.py benchmark_data
 ```
 
-### 4. Configure as variáveis de ambiente
-
-Crie (ou edite) o arquivo `.env` na raiz do projeto:
-
-```env
-SECRET_KEY=sua-chave-secreta-aqui
-DEBUG=True
-ALLOWED_HOSTS=localhost,127.0.0.1
-DB_ENGINE=django.db.backends.sqlite3
-DB_NAME=db.sqlite3
-```
-
-### 5. Execute as migrations
+### Popular volume de testes no banco real
 
 ```bash
-python manage.py migrate
+cd /config/workspace/apps/barbearia
+docker compose exec barbearia_web python manage.py seed_data --sample-barbers 12 --customers 250 --days 30 --bookings-per-day 40
 ```
 
-### 6. Popule os dados iniciais
+Opções úteis do seed:
+- `--sample-barbers N`
+- `--customers N`
+- `--days N`
+- `--bookings-per-day N`
+- `--seed N`
+- `--clear-bookings`
+- `--clear-customers`
+
+### Validar o site oficial
 
 ```bash
-python manage.py seed_data
+curl -k -I https://barbeiro.encontrei.cloud
 ```
 
-Isso cria:
-- Barbearia "Barbearia Prime"
-- 4 serviços (Corte, Barba, Corte+Barba, Sobrancelha)
-- 3 barbeiros (João, Lucas, Fernando) com horários seg–sab
-- Superusuário `admin`
-
-### 7. Inicie o servidor
-
-```bash
-python manage.py runserver
-```
-
-Acesse: **http://127.0.0.1:8000/**
+Não use `runserver`, `.venv` dentro do projeto ou `:8000` no navegador para validar o ambiente oficial.
 
 ---
 
@@ -133,22 +121,7 @@ barbearia/
 
 ## Banco de Dados
 
-**Desenvolvimento**: SQLite (padrão, sem configuração extra)
-
-**Produção com PostgreSQL**: Instale `psycopg2-binary` e configure no `.env`:
-
-```env
-DB_ENGINE=django.db.backends.postgresql
-DB_NAME=barbearia_db
-DB_USER=postgres
-DB_PASSWORD=sua_senha
-DB_HOST=localhost
-DB_PORT=5432
-```
-
-```bash
-pip install psycopg2-binary
-```
+O ambiente oficial usa PostgreSQL no serviço `barbearia_db`, conectado ao app `barbearia_web` via Docker Compose. O SQLite local deve ser tratado apenas como artefato de desenvolvimento e não faz parte do fluxo de produção.
 
 ---
 

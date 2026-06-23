@@ -1,7 +1,16 @@
 
 # Ambiente e dados locais
 .env
-*.bak-*
 db.sqlite3
+*.sqlite3
+
+# Python/cache/ambiente local
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Arquivos gerados
 staticfiles/
 media/
+*.bak-*
