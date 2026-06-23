@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Painel{% endblock %} — {% if business %}{{ business.name }}{% else %}Barbearia{% endif %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700;900&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/main.css">
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="dashboard-body">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <span class="sidebar-brand">💈 {% if business %}{{ business.name }}{% else %}Barbearia{% endif %}</span>
+        </div>
+
+        <nav class="sidebar-nav">
+            {% if user.is_staff or user.is_superuser %}
+            <p class="sidebar-section">Admin</p>
+            <a href="/painel/admin/" class="sidebar-link {% block nav_admin_home %}{% endblock %}">Dashboard</a>
+            <a href="/painel/admin/agendamentos/" class="sidebar-link {% block nav_admin_bookings %}{% endblock %}">Agendamentos</a>
+            <a href="/painel/admin/barbeiros/" class="sidebar-link {% block nav_admin_barbers %}{% endblock %}">Barbeiros</a>
+            <a href="/painel/admin/servicos/" class="sidebar-link {% block nav_admin_services %}{% endblock %}">Serviços</a>
+            <a href="/painel/admin/clientes/" class="sidebar-link {% block nav_admin_customers %}{% endblock %}">Clientes</a>
+            <a href="/painel/admin/configuracoes/" class="sidebar-link {% block nav_admin_settings %}{% endblock %}">Configurações</a>
+            {% endif %}
+
+            {% if user.is_staff or user.is_superuser or user.barber_profile %}
+            <p class="sidebar-section">Minha Área</p>
+            {% endif %}
+            {% if not user.is_staff and not user.is_superuser %}
+            <a href="/painel/barbeiro/" class="sidebar-link {% block nav_barber_home %}{% endblock %}">Meu Painel</a>
+            <a href="/painel/barbeiro/agenda/" class="sidebar-link {% block nav_barber_schedule %}{% endblock %}">Minha Agenda</a>
+            <a href="/painel/barbeiro/bloqueios/" class="sidebar-link {% block nav_barber_blocks %}{% endblock %}">Bloqueios</a>
+            {% endif %}
+        </nav>
+
+        <div class="sidebar-footer">
+            <p class="sidebar-user">{{ user.get_full_name|default:user.username }}</p>
+            <a href="/logout/" class="sidebar-logout">Sair</a>
+        </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="dashboard-main">
+        <!-- Topbar -->
+        <header class="topbar">
+            <h1 class="topbar-title">{% block page_title %}Painel{% endblock %}</h1>
+            <div class="topbar-actions">
+                <a href="/agendar/" class="btn btn-gold btn-sm" target="_blank">+ Novo Agendamento</a>
+            </div>
+        </header>
+
+        <!-- Mensagens -->
+        {% if messages %}
+        <div class="dashboard-messages">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Conteúdo -->
+        <main class="dashboard-content">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

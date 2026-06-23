@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Agendamento Confirmado — {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="confirm-card">
+        <div class="confirm-icon">✅</div>
+        <h1 class="confirm-title">Agendamento Confirmado!</h1>
+        <p class="confirm-subtitle">Seu horário foi reservado com sucesso.</p>
+
+        <div class="confirm-details">
+            <div class="confirm-row">
+                <span class="confirm-label">Cliente</span>
+                <span class="confirm-value">{{ booking.customer_name }}</span>
+            </div>
+            <div class="confirm-row">
+                <span class="confirm-label">Serviço</span>
+                <span class="confirm-value">{{ booking.service.name }}</span>
+            </div>
+            <div class="confirm-row">
+                <span class="confirm-label">Barbeiro</span>
+                <span class="confirm-value">{{ booking.barber.public_name }}</span>
+            </div>
+            <div class="confirm-row">
+                <span class="confirm-label">Data</span>
+                <span class="confirm-value">{{ booking.date|date:"d/m/Y" }}</span>
+            </div>
+            <div class="confirm-row">
+                <span class="confirm-label">Horário</span>
+                <span class="confirm-value">{{ booking.start_time|time:"H:i" }} — {{ booking.end_time|time:"H:i" }}</span>
+            </div>
+            <div class="confirm-row">
+                <span class="confirm-label">Valor</span>
+                <span class="confirm-value gold">R$ {{ booking.service.price }}</span>
+            </div>
+        </div>
+
+        <div class="confirm-actions">
+            {% if business and business.whatsapp %}
+            <a href="https://wa.me/55{{ business.whatsapp|cut:' '|cut:'('|cut:')'|cut:'-' }}?text=Ol%C3%A1%2C+agendei+para+{{ booking.date|date:'d/%m/%Y' }}+%C3%A0s+{{ booking.start_time|time:'H:i' }}"
+               class="btn btn-gold btn-lg" target="_blank">
+                Confirmar pelo WhatsApp
+            </a>
+            {% endif %}
+            <a href="/" class="btn btn-outline btn-lg">Voltar ao início</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- Hero -->
+<section class="hero">
+    <div class="hero-grid"></div>
+    <div class="container">
+        <div class="hero-content">
+            <p class="hero-eyebrow">Est. 2024 &nbsp;·&nbsp; Premium Barbershop</p>
+            <h1 class="hero-title">
+                {% if business %}{{ business.name }}{% else %}Barbearia<br><span class="accent">Prime</span>{% endif %}
+            </h1>
+            <p class="hero-subtitle">Estilo, precisão e cuidado — a melhor experiência para o homem de alto padrão.</p>
+            <div class="hero-actions">
+                <a href="/agendar/" class="btn btn-gold btn-lg">Agendar Agora</a>
+                <a href="/chat/" class="btn btn-outline btn-lg">Assistente IA</a>
+            </div>
+        </div>
+    </div>
+    {% if barbers %}
+    <div class="hero-badge">
+        <span class="hero-badge-inner">{{ barbers|length }}</span>
+        <span class="hero-badge-label">Especialistas</span>
+    </div>
+    {% endif %}
+</section>
+
+<!-- Serviços -->
+{% if services %}
+<section class="section" id="servicos">
+    <div class="container">
+        <p class="section-label">Serviços</p>
+        <h2 class="section-title">O que oferecemos</h2>
+        <div class="cards-grid">
+            {% for service in services %}
+            <div class="card">
+                <span class="card-number">0{{ forloop.counter }}</span>
+                <h3 class="card-title">{{ service.name }}</h3>
+                {% if service.description %}
+                <p class="card-text">{{ service.description }}</p>
+                {% endif %}
+                <div class="card-footer">
+                    <span class="price">R$ {{ service.price }}</span>
+                    <span class="duration">{{ service.duration_minutes }} min</span>
+                </div>
+                <a href="/agendar/?service={{ service.pk }}" class="btn btn-outline btn-sm" style="margin-top:16px;">Agendar</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Barbeiros -->
+{% if barbers %}
+<section class="section section-alt" id="barbeiros">
+    <div class="container">
+        <p class="section-label">Equipe</p>
+        <h2 class="section-title">Nossos especialistas</h2>
+        <div class="barbers-grid">
+            {% for barber in barbers %}
+            <div class="barber-card">
+                {% if barber.photo %}
+                <img src="{{ barber.photo.url }}" alt="{{ barber.public_name }}" class="barber-photo">
+                {% else %}
+                <div class="barber-avatar">{{ barber.public_name|first }}</div>
+                {% endif %}
+                <h3 class="barber-name">{{ barber.public_name }}</h3>
+                {% if barber.bio %}
+                <p class="barber-bio">{{ barber.bio }}</p>
+                {% endif %}
+                <a href="/agendar/?barber={{ barber.pk }}" class="btn btn-outline btn-sm">Agendar com ele</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- CTA -->
+{% if business %}
+<section class="section cta-section">
+    <div class="container cta-content">
+        <p class="section-label" style="justify-content:center;">Localização</p>
+        <h2 class="section-title">Venha nos visitar</h2>
+        {% if business.address %}<p class="cta-address">📍 {{ business.address }}</p>{% endif %}
+        {% if business.opening_time and business.closing_time %}
+        <p class="cta-hours">⏰ {{ business.opening_time|time:"H:i" }} às {{ business.closing_time|time:"H:i" }} &nbsp;—&nbsp; Segunda a Sábado</p>
+        {% endif %}
+        <div class="cta-actions">
+            <a href="/agendar/" class="btn btn-gold btn-lg">Agendar Agora</a>
+            {% if business.whatsapp %}
+            <a href="https://wa.me/55{{ business.whatsapp|cut:' '|cut:'('|cut:')'|cut:'-' }}" class="btn btn-outline btn-lg" target="_blank">WhatsApp</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

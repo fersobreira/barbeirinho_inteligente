@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% if business %}{{ business.name }}{% else %}Barbearia{% endif %}{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700;900&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/main.css">
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="bg-dark text-light">
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container navbar-inner">
+            <a href="/" class="navbar-brand">
+                {% if business and business.logo %}
+                    <img src="{{ business.logo.url }}" alt="{{ business.name }}" class="navbar-logo">
+                {% endif %}
+                <span class="brand-name">{% if business %}{{ business.name }}{% else %}Barbearia{% endif %}</span>
+            </a>
+            <div class="navbar-links">
+                <a href="/">Início</a>
+                <a href="/agendar/" class="btn btn-gold btn-sm">Agendar</a>
+                <a href="/chat/" class="btn btn-ghost btn-sm">Chat IA</a>
+                {% if user.is_authenticated %}
+                    <a href="/painel/" class="btn btn-ghost btn-sm">Painel</a>
+                    <a href="/logout/" class="btn btn-ghost btn-sm">Sair</a>
+                {% else %}
+                    <a href="/login/" class="btn btn-ghost btn-sm">Entrar</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mensagens flash -->
+    {% if messages %}
+    <div class="messages-container">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Conteúdo principal -->
+    <main style="padding-top:68px;">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <p class="footer-brand">{% if business %}{{ business.name }}{% else %}Barbearia{% endif %} &copy; {% now "Y" %}</p>
+            {% if business and business.whatsapp %}
+            <a href="https://wa.me/55{{ business.whatsapp|cut:' '|cut:'('|cut:')'|cut:'-' }}" class="btn btn-outline btn-sm" target="_blank">
+                WhatsApp
+            </a>
+            {% endif %}
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

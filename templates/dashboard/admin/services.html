@@ -1,0 +1,57 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block title %}Serviços{% endblock %}
+{% block page_title %}Gerenciar Serviços{% endblock %}
+{% block nav_admin_services %}active{% endblock %}
+
+{% block content %}
+<div class="panel-card">
+    <div class="panel-card-header">
+        <h2 class="panel-card-title">Serviços Cadastrados</h2>
+        <a href="/painel/admin/servicos/novo/" class="btn btn-gold btn-sm">+ Novo Serviço</a>
+    </div>
+    <div class="panel-card-body">
+        {% if services %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Serviço</th>
+                    <th>Preço</th>
+                    <th>Duração</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in services %}
+                <tr>
+                    <td>
+                        <strong>{{ s.name }}</strong>
+                        {% if s.description %}
+                        <br><small class="text-muted">{{ s.description|truncatechars:60 }}</small>
+                        {% endif %}
+                    </td>
+                    <td class="gold">R$ {{ s.price }}</td>
+                    <td>{{ s.duration_minutes }} min</td>
+                    <td>
+                        <span class="badge {% if s.active %}badge-confirmed{% else %}badge-cancelled{% endif %}">
+                            {% if s.active %}Ativo{% else %}Inativo{% endif %}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="/painel/admin/servicos/{{ s.pk }}/editar/" class="btn btn-outline btn-xs">Editar</a>
+                        <a href="/painel/admin/servicos/{{ s.pk }}/toggle/"
+                           onclick="return confirm('Alterar status de {{ s.name }}?')"
+                           class="btn {% if s.active %}btn-danger{% else %}btn-gold{% endif %} btn-xs">
+                           {% if s.active %}Desativar{% else %}Ativar{% endif %}
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="empty-text">Nenhum serviço cadastrado. <a href="/painel/admin/servicos/novo/">Cadastrar primeiro serviço</a>.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

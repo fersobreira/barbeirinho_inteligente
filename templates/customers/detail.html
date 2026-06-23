@@ -1,0 +1,117 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block title %}{{ customer.name }}{% endblock %}
+{% block page_title %}Cliente: {{ customer.name }}{% endblock %}
+
+{% block content %}
+<div class="panel-row">
+    <!-- Dados do cliente -->
+    <div class="panel-card" style="max-width:400px;">
+        <div class="panel-card-header">
+            <h2 class="panel-card-title">Dados do Cliente</h2>
+            <a href="/painel/admin/clientes/{{ customer.pk }}/editar/" class="btn btn-outline btn-sm">Editar</a>
+        </div>
+        <div class="panel-card-body">
+            <div class="customer-profile">
+                <div class="customer-avatar-lg">{{ customer.name|first }}</div>
+                <h2 class="customer-profile-name">{{ customer.name }}</h2>
+            </div>
+
+            <div class="confirm-details" style="border:none; padding:0; margin-top:20px;">
+                <div class="confirm-row">
+                    <span class="confirm-label">WhatsApp</span>
+                    <span class="confirm-value">
+                        <a href="{{ customer.whatsapp_url }}" target="_blank" class="btn btn-gold btn-sm">
+                            📱 {{ customer.phone }}
+                        </a>
+                    </span>
+                </div>
+                <div class="confirm-row">
+                    <span class="confirm-label">E-mail</span>
+                    <span class="confirm-value">{{ customer.email|default:"—" }}</span>
+                </div>
+                <div class="confirm-row">
+                    <span class="confirm-label">Aniversário</span>
+                    <span class="confirm-value">
+                        {{ customer.birthday|date:"d/m/Y"|default:"—" }}
+                        {% if customer.birthday %}🎂{% endif %}
+                    </span>
+                </div>
+                <div class="confirm-row">
+                    <span class="confirm-label">Cliente desde</span>
+                    <span class="confirm-value">{{ customer.created_at|date:"d/m/Y" }}</span>
+                </div>
+            </div>
+
+            {% if customer.notes %}
+            <div style="margin-top:16px; background:var(--color-bg-4); padding:14px; border-radius:var(--radius); border-left:3px solid var(--color-gold);">
+                <p class="form-label" style="margin-bottom:6px;">Observações</p>
+                <p style="font-size:14px; color:var(--color-text-muted);">{{ customer.notes }}</p>
+            </div>
+            {% endif %}
+
+            <!-- Ação WhatsApp rápido -->
+            <div style="margin-top:20px;">
+                <a href="{{ customer.whatsapp_url }}" target="_blank" class="btn btn-gold btn-full">
+                    Abrir WhatsApp
+                </a>
+                <a href="{{ customer.whatsapp_url }}?text=Ol%C3%A1%2C+{{ customer.name|urlencode }}!+Temos+novidades+na+Barbearia+Prime+%F0%9F%92%88"
+                   target="_blank" class="btn btn-outline btn-full" style="margin-top:8px;">
+                    Enviar promoção
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Histórico de agendamentos -->
+    <div class="panel-card" style="flex:1;">
+        <div class="panel-card-header">
+            <h2 class="panel-card-title">Histórico de Agendamentos</h2>
+            <span class="badge badge-count">{{ history|length }}</span>
+        </div>
+        <div class="panel-card-body">
+            {% if history %}
+            <div class="booking-list">
+                {% for b in history %}
+                <div class="booking-item">
+                    <div class="booking-time" style="min-width:65px; text-align:center;">
+                        <strong style="font-size:13px;">{{ b.date|date:"d/m/Y" }}</strong><br>
+                        <small>{{ b.start_time|time:"H:i" }}</small>
+                    </div>
+                    <div class="booking-info">
+                        <span class="booking-name">{{ b.service.name }}</span>
+                        <span class="booking-service">{{ b.barber.public_name }} • R$ {{ b.service.price }}</span>
+                    </div>
+                    <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+                        <span class="badge badge-{{ b.status }}">{{ b.get_status_display }}</span>
+                        <a href="/painel/admin/agendamentos/{{ b.pk }}/editar/" class="btn btn-outline btn-xs">Ver</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="empty-text">Nenhum agendamento encontrado para este cliente.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div style="margin-top:0;">
+    <a href="/painel/admin/clientes/" class="btn btn-outline btn-sm">← Voltar à lista</a>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.customer-profile { text-align:center; padding:20px 0; }
+.customer-avatar-lg {
+    width:80px; height:80px; border-radius:50%;
+    background:var(--color-gold); color:#0d0d0d;
+    font-size:2rem; font-weight:700;
+    display:flex; align-items:center; justify-content:center;
+    margin:0 auto 14px;
+}
+.customer-profile-name { font-size:1.3rem; font-weight:700; }
+.customer-name-link { color:var(--color-text); }
+.customer-name-link:hover { color:var(--color-gold); }
+</style>
+{% endblock %}

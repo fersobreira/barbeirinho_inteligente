@@ -1,0 +1,59 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block title %}Bloqueios de Horário{% endblock %}
+{% block page_title %}Bloqueios de Horário{% endblock %}
+{% block nav_barber_blocks %}active{% endblock %}
+
+{% block content %}
+<div class="panel-row">
+    <!-- Formulário de bloqueio -->
+    <div class="panel-card">
+        <div class="panel-card-header">
+            <h2 class="panel-card-title">Bloquear Horário</h2>
+        </div>
+        <div class="panel-card-body">
+            <form method="post">
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="form-group">
+                    <label class="form-label">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                    <p class="form-error">{{ field.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-gold">Bloquear</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Lista de bloqueios -->
+    <div class="panel-card">
+        <div class="panel-card-header">
+            <h2 class="panel-card-title">Horários Bloqueados</h2>
+        </div>
+        <div class="panel-card-body">
+            {% if blocked_times %}
+            <div class="booking-list">
+                {% for block in blocked_times %}
+                <div class="booking-item">
+                    <div class="booking-time">
+                        {{ block.date|date:"d/m" }}<br>
+                        <small>{{ block.start_time|time:"H:i" }}–{{ block.end_time|time:"H:i" }}</small>
+                    </div>
+                    <div class="booking-info">
+                        <span class="booking-name">{{ block.reason|default:"Sem motivo informado" }}</span>
+                    </div>
+                    <a href="/painel/barbeiro/bloqueios/{{ block.pk }}/remover/"
+                       onclick="return confirm('Remover este bloqueio?')"
+                       class="btn btn-danger btn-xs">Remover</a>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="empty-text">Nenhum bloqueio agendado.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

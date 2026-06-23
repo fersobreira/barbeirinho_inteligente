@@ -1,0 +1,63 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block title %}Barbeiros{% endblock %}
+{% block page_title %}Gerenciar Barbeiros{% endblock %}
+{% block nav_admin_barbers %}active{% endblock %}
+
+{% block content %}
+<div class="panel-card">
+    <div class="panel-card-header">
+        <h2 class="panel-card-title">Barbeiros Cadastrados</h2>
+        <a href="/painel/admin/barbeiros/novo/" class="btn btn-gold btn-sm">+ Novo Barbeiro</a>
+    </div>
+    <div class="panel-card-body">
+        {% if barbers %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Barbeiro</th>
+                        <th>Usuário</th>
+                        <th>Telefone</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in barbers %}
+                    <tr>
+                        <td>
+                            <div class="table-barber">
+                                {% if b.photo %}
+                                <img src="{{ b.photo.url }}" alt="{{ b.public_name }}" class="table-avatar">
+                                {% else %}
+                                <div class="table-avatar-placeholder">{{ b.public_name|first }}</div>
+                                {% endif %}
+                                {{ b.public_name }}
+                            </div>
+                        </td>
+                        <td>{{ b.user.username }}</td>
+                        <td>{{ b.phone|default:"-" }}</td>
+                        <td>
+                            <span class="badge {% if b.active %}badge-confirmed{% else %}badge-cancelled{% endif %}">
+                                {% if b.active %}Ativo{% else %}Inativo{% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="/painel/admin/barbeiros/{{ b.pk }}/editar/" class="btn btn-outline btn-xs">Editar</a>
+                            <a href="/painel/admin/barbeiros/{{ b.pk }}/toggle/"
+                               onclick="return confirm('Alterar status de {{ b.public_name }}?')"
+                               class="btn {% if b.active %}btn-danger{% else %}btn-gold{% endif %} btn-xs">
+                               {% if b.active %}Desativar{% else %}Ativar{% endif %}
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="empty-text">Nenhum barbeiro cadastrado. <a href="/painel/admin/barbeiros/novo/">Cadastrar primeiro barbeiro</a>.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

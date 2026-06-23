@@ -1,0 +1,245 @@
+{% extends 'base.html' %}
+
+{% block title %}Agendar Horário — {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title">Agendar Horário</h1>
+        <p class="page-subtitle">Escolha o serviço, barbeiro e horário de sua preferência.</p>
+    </div>
+
+    <div class="booking-wrapper">
+        <form method="post" id="booking-form" class="booking-form">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="alert alert-error">
+                {% for error in form.non_field_errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Passo 1: Serviço -->
+            <div class="form-section">
+                <h2 class="form-section-title">1. Escolha o serviço</h2>
+                <div class="services-select-grid">
+                    {% for service in services %}
+                    <label class="service-option {% if form.service.value == service.pk|stringformat:'s' %}selected{% endif %}">
+                        <input type="radio" name="service" value="{{ service.pk }}"
+                               {% if form.service.value == service.pk|stringformat:'s' %}checked{% endif %}
+                               class="service-radio" onchange="selectService(this)">
+                        <div class="service-option-inner">
+                            <span class="service-option-name">{{ service.name }}</span>
+                            <span class="service-option-price">R$ {{ service.price }}</span>
+                            <span class="service-option-duration">{{ service.duration_minutes }} min</span>
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+                {% if form.service.errors %}
+                <p class="form-error">{{ form.service.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Passo 2: Barbeiro -->
+            <div class="form-section">
+                <h2 class="form-section-title">2. Escolha o barbeiro</h2>
+                <div class="barbers-select-grid">
+                    {% for barber in barbers %}
+                    <label class="barber-option {% if form.barber.value == barber.pk|stringformat:'s' %}selected{% endif %}">
+                        <input type="radio" name="barber" value="{{ barber.pk }}"
+                               {% if form.barber.value == barber.pk|stringformat:'s' %}checked{% endif %}
+                               class="barber-radio" onchange="selectBarber(this)">
+                        <div class="barber-option-inner">
+                            {% if barber.photo %}
+                            <img src="{{ barber.photo.url }}" alt="{{ barber.public_name }}" class="barber-option-photo">
+                            {% else %}
+                            <div class="barber-option-avatar">{{ barber.public_name|first }}</div>
+                            {% endif %}
+                            <span class="barber-option-name">{{ barber.public_name }}</span>
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+                {% if form.barber.errors %}
+                <p class="form-error">{{ form.barber.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Passo 3: Data -->
+            <div class="form-section">
+                <h2 class="form-section-title">3. Escolha a data</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="id_date" class="form-label">Data</label>
+                        <input type="date" name="date" id="id_date"
+                               class="form-input" min="{{ today_str }}"
+                               value="{{ form.date.value|default:'' }}"
+                               onchange="loadSlots()">
+                        {% if form.date.errors %}
+                        <p class="form-error">{{ form.date.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Passo 4: Horário -->
+            <div class="form-section">
+                <h2 class="form-section-title">4. Escolha o horário</h2>
+                <div id="slots-container">
+                    <p class="slots-hint">Selecione o serviço, barbeiro e data para ver horários disponíveis.</p>
+                </div>
+                <input type="hidden" name="start_time" id="id_start_time" value="{{ form.start_time.value|default:'' }}">
+                {% if form.start_time.errors %}
+                <p class="form-error">{{ form.start_time.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Passo 5: Dados do cliente -->
+            <div class="form-section">
+                <h2 class="form-section-title">5. Seus dados</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="id_customer_name" class="form-label">Seu nome *</label>
+                        <input type="text" name="customer_name" id="id_customer_name"
+                               class="form-input" value="{{ form.customer_name.value|default:'' }}"
+                               placeholder="Nome completo" required>
+                        {% if form.customer_name.errors %}
+                        <p class="form-error">{{ form.customer_name.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_customer_phone" class="form-label">WhatsApp *</label>
+                        <input type="tel" name="customer_phone" id="id_customer_phone"
+                               class="form-input" value="{{ form.customer_phone.value|default:'' }}"
+                               placeholder="(11) 99999-9999" required>
+                        {% if form.customer_phone.errors %}
+                        <p class="form-error">{{ form.customer_phone.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="id_customer_email" class="form-label">E-mail (opcional)</label>
+                    <input type="email" name="customer_email" id="id_customer_email"
+                           class="form-input" value="{{ form.customer_email.value|default:'' }}"
+                           placeholder="seu@email.com">
+                </div>
+                <div class="form-group">
+                    <label for="id_notes" class="form-label">Observações (opcional)</label>
+                    <textarea name="notes" id="id_notes" class="form-input" rows="2"
+                              placeholder="Alguma preferência ou observação?">{{ form.notes.value|default:'' }}</textarea>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <button type="submit" class="btn btn-gold btn-full btn-lg">Confirmar Agendamento</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Marca serviço como selecionado e dispara busca de horários
+function selectService(radio) {
+    document.querySelectorAll('.service-option').forEach(l => l.classList.remove('selected'));
+    radio.closest('label').classList.add('selected');
+    loadSlots();
+}
+
+// Marca barbeiro como selecionado e dispara busca de horários
+function selectBarber(radio) {
+    document.querySelectorAll('.barber-option').forEach(l => l.classList.remove('selected'));
+    radio.closest('label').classList.add('selected');
+    loadSlots();
+}
+
+function getSelectedService() {
+    const sel = document.querySelector('input[name="service"]:checked');
+    return sel ? sel.value : null;
+}
+
+function getSelectedBarber() {
+    const sel = document.querySelector('input[name="barber"]:checked');
+    return sel ? sel.value : null;
+}
+
+function getSelectedDate() {
+    return document.getElementById('id_date').value;
+}
+
+async function loadSlots() {
+    const serviceId = getSelectedService();
+    const barberId  = getSelectedBarber();
+    const date      = getSelectedDate();
+
+    const container = document.getElementById('slots-container');
+
+    if (!serviceId || !barberId || !date) {
+        container.innerHTML = '<p class="slots-hint">Selecione o serviço, barbeiro e data para ver os horários disponíveis.</p>';
+        return;
+    }
+
+    container.innerHTML = '<p class="slots-hint">Carregando horários...</p>';
+
+    try {
+        const resp = await fetch(
+            `/api/horarios-disponiveis/?service_id=${serviceId}&barber_id=${barberId}&date=${date}`
+        );
+        const data = await resp.json();
+
+        const current = document.getElementById('id_start_time').value;
+
+        if (data.slots && data.slots.length > 0) {
+            let html = '<div class="slots-grid">';
+            data.slots.forEach(slot => {
+                const cls = slot === current ? 'slot-btn selected' : 'slot-btn';
+                html += `<button type="button" class="${cls}" onclick="selectSlot('${slot}')">${slot}</button>`;
+            });
+            html += '</div>';
+            container.innerHTML = html;
+        } else {
+            container.innerHTML = '<p class="slots-empty">Nenhum horário disponível nesta data. Tente outro dia ou outro barbeiro.</p>';
+            document.getElementById('id_start_time').value = '';
+        }
+    } catch (e) {
+        container.innerHTML = '<p class="slots-error">Erro ao carregar horários. Tente novamente.</p>';
+    }
+}
+
+function selectSlot(slot) {
+    document.getElementById('id_start_time').value = slot;
+    document.querySelectorAll('.slot-btn').forEach(btn => {
+        btn.classList.toggle('selected', btn.textContent.trim() === slot);
+    });
+}
+
+// Data mínima = hoje
+document.getElementById('id_date').min = new Date().toISOString().split('T')[0];
+document.getElementById('id_date').addEventListener('change', loadSlots);
+
+// Pré-selecionar via querystring (?service=X&barber=Y)
+const urlParams = new URLSearchParams(window.location.search);
+const preService = urlParams.get('service');
+const preBarber  = urlParams.get('barber');
+
+if (preService) {
+    const radio = document.querySelector(`input[name="service"][value="${preService}"]`);
+    if (radio) {
+        radio.checked = true;
+        radio.closest('label').classList.add('selected');
+    }
+}
+if (preBarber) {
+    const radio = document.querySelector(`input[name="barber"][value="${preBarber}"]`);
+    if (radio) {
+        radio.checked = true;
+        radio.closest('label').classList.add('selected');
+    }
+}
+if (preService || preBarber) loadSlots();
+</script>
+{% endblock %}

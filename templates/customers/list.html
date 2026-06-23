@@ -1,0 +1,99 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block title %}Clientes{% endblock %}
+{% block page_title %}Clientes{% endblock %}
+
+{% block content %}
+<!-- Busca e novo -->
+<div class="panel-card">
+    <div class="panel-card-header">
+        <h2 class="panel-card-title">Clientes cadastrados ({{ total }})</h2>
+        <a href="/painel/admin/clientes/novo/" class="btn btn-gold btn-sm">+ Novo Cliente</a>
+    </div>
+    <div class="panel-card-body" style="padding-bottom:0;">
+        <form method="get" class="search-form">
+            <div style="display:flex; gap:10px;">
+                <input type="text" name="q" value="{{ search }}" class="form-input"
+                       placeholder="Buscar por nome, telefone ou e-mail..." style="max-width:380px;">
+                <button type="submit" class="btn btn-gold">Buscar</button>
+                {% if search %}
+                <a href="/painel/admin/clientes/" class="btn btn-outline">Limpar</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <div class="panel-card-body" style="padding-top:0;">
+        {% if customer_data %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Cliente</th>
+                        <th>WhatsApp</th>
+                        <th>E-mail</th>
+                        <th>Aniversário</th>
+                        <th>Agendamentos</th>
+                        <th>Última visita</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in customer_data %}
+                    {% with c=item.customer %}
+                    <tr>
+                        <td>
+                            <a href="/painel/admin/clientes/{{ c.pk }}/" class="customer-name-link">
+                                <strong>{{ c.name }}</strong>
+                            </a>
+                            {% if c.notes %}
+                            <br><small class="text-muted">📝 {{ c.notes|truncatechars:40 }}</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ c.whatsapp_url }}" target="_blank" class="btn btn-gold btn-xs">
+                                {{ c.phone }}
+                            </a>
+                        </td>
+                        <td>{{ c.email|default:"—" }}</td>
+                        <td>
+                            {% if c.birthday %}
+                                {{ c.birthday|date:"d/m" }}
+                                {% if c.birthday.month == today.month %}
+                                <span title="Aniversário este mês!">🎂</span>
+                                {% endif %}
+                            {% else %}—{% endif %}
+                        </td>
+                        <td>
+                            <span class="badge badge-count" style="background:var(--color-bg-4); color:var(--color-text);">
+                                {{ item.bookings_count }}
+                            </span>
+                        </td>
+                        <td>{{ item.last_visit|date:"d/m/Y"|default:"—" }}</td>
+                        <td>
+                            <a href="/painel/admin/clientes/{{ c.pk }}/" class="btn btn-outline btn-xs">Ver</a>
+                            <a href="/painel/admin/clientes/{{ c.pk }}/editar/" class="btn btn-outline btn-xs">Editar</a>
+                        </td>
+                    </tr>
+                    {% endwith %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="empty-text">
+            {% if search %}
+            Nenhum cliente encontrado para "{{ search }}".
+            {% else %}
+            Nenhum cliente cadastrado ainda. Clientes são criados automaticamente a partir dos agendamentos.
+            {% endif %}
+        </p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const today = new Date();
+</script>
+{% endblock %}

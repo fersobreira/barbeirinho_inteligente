@@ -1,0 +1,108 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block title %}Dashboard Admin{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block nav_admin_home %}active{% endblock %}
+
+{% block content %}
+<!-- Stats Cards -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon">📅</div>
+        <div class="stat-info">
+            <p class="stat-label">Agendamentos Hoje</p>
+            <p class="stat-value">{{ total_today }}</p>
+        </div>
+    </div>
+    <div class="stat-card stat-card-gold">
+        <div class="stat-icon">💰</div>
+        <div class="stat-info">
+            <p class="stat-label">Faturamento Estimado Hoje</p>
+            <p class="stat-value">R$ {{ revenue_today }}</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">✂️</div>
+        <div class="stat-info">
+            <p class="stat-label">Barbeiros Ativos</p>
+            <p class="stat-value">{{ barber_stats|length }}</p>
+        </div>
+    </div>
+</div>
+
+<!-- Atendimentos por Barbeiro -->
+<div class="panel-row">
+    <div class="panel-card">
+        <div class="panel-card-header">
+            <h2 class="panel-card-title">Atendimentos de Hoje por Barbeiro</h2>
+        </div>
+        <div class="panel-card-body">
+            {% if barber_stats %}
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Barbeiro</th>
+                        <th>Agendamentos</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in barber_stats %}
+                    <tr>
+                        <td>{{ item.barber.public_name }}</td>
+                        <td>{{ item.count }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="empty-text">Nenhum barbeiro ativo.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Próximos Horários -->
+    <div class="panel-card">
+        <div class="panel-card-header">
+            <h2 class="panel-card-title">Próximos Atendimentos Hoje</h2>
+            <a href="/painel/admin/agendamentos/novo/" class="btn btn-gold btn-sm">+ Novo</a>
+        </div>
+        <div class="panel-card-body">
+            {% if upcoming %}
+            <div class="booking-list">
+                {% for b in upcoming %}
+                <div class="booking-item">
+                    <div class="booking-time">{{ b.start_time|time:"H:i" }}</div>
+                    <div class="booking-info">
+                        <span class="booking-name">{{ b.customer_name }}</span>
+                        <span class="booking-service">{{ b.service.name }} • {{ b.barber.public_name }}</span>
+                    </div>
+                    <span class="badge badge-{{ b.status }}">{{ b.get_status_display }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="empty-text">Nenhum agendamento para hoje.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Atalhos -->
+<div class="shortcuts-grid">
+    <a href="/painel/admin/barbeiros/novo/" class="shortcut-card">
+        <span class="shortcut-icon">👤</span>
+        <span>Novo Barbeiro</span>
+    </a>
+    <a href="/painel/admin/servicos/novo/" class="shortcut-card">
+        <span class="shortcut-icon">✂️</span>
+        <span>Novo Serviço</span>
+    </a>
+    <a href="/painel/admin/agendamentos/novo/" class="shortcut-card">
+        <span class="shortcut-icon">📅</span>
+        <span>Novo Agendamento</span>
+    </a>
+    <a href="/painel/admin/configuracoes/" class="shortcut-card">
+        <span class="shortcut-icon">⚙️</span>
+        <span>Configurações</span>
+    </a>
+</div>
+{% endblock %}

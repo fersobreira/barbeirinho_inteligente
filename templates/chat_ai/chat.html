@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block title %}Chat IA — {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="chat-page">
+    <div class="chat-container">
+        <div class="chat-header">
+            <div class="chat-avatar">💈</div>
+            <div class="chat-header-info">
+                <h2 class="chat-title">{% if business %}{{ business.name }}{% else %}Barbearia{% endif %} — Assistente</h2>
+                <p class="chat-status">Online • Responde em instantes</p>
+            </div>
+            <a href="/agendar/" class="btn btn-gold btn-sm">Agendar</a>
+        </div>
+
+        <div class="chat-messages" id="chat-messages">
+            {% for msg in chat_messages %}
+            <div class="chat-bubble chat-bubble-{{ msg.role }}">
+                <div class="bubble-content">{{ msg.content|linebreaksbr }}</div>
+                <span class="bubble-time">{{ msg.created_at|time:"H:i" }}</span>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="chat-input-area">
+            <form id="chat-form" class="chat-form">
+                {% csrf_token %}
+                <input type="text" id="chat-input" class="chat-input"
+                       placeholder="Digite sua mensagem..." autocomplete="off">
+                <button type="submit" class="btn btn-gold">Enviar</button>
+            </form>
+            <div class="chat-suggestions">
+                <button class="suggestion-btn" onclick="sendSuggestion('Quais são os serviços?')">Serviços</button>
+                <button class="suggestion-btn" onclick="sendSuggestion('Quero agendar um horário')">Agendar</button>
+                <button class="suggestion-btn" onclick="sendSuggestion('Quais os barbeiros disponíveis?')">Barbeiros</button>
+                <button class="suggestion-btn" onclick="sendSuggestion('Qual o endereço?')">Endereço</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const SESSION_ID = {{ chat_session.pk }};
+const messagesEl = document.getElementById('chat-messages');
+const form = document.getElementById('chat-form');
+const input = document.getElementById('chat-input');
+
+function scrollToBottom() {
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+function addBubble(role, content) {
+    const div = document.createElement('div');
+    div.className = `chat-bubble chat-bubble-${role}`;
+    const p = document.createElement('div');
+    p.className = 'bubble-content';
+    p.innerHTML = content.replace(/\n/g, '<br>');
+    div.appendChild(p);
+    messagesEl.appendChild(div);
+    scrollToBottom();
+}
+
+function addTyping() {
+    const div = document.createElement('div');
+    div.className = 'chat-bubble chat-bubble-assistant chat-typing';
+    div.id = 'typing-indicator';
+    div.innerHTML = '<div class="bubble-content"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>';
+    messagesEl.appendChild(div);
+    scrollToBottom();
+    return div;
+}
+
+async function sendMessage(text) {
+    if (!text.trim()) return;
+
+    addBubble('user', text);
+    input.value = '';
+
+    const typing = addTyping();
+
+    try {
+        const resp = await fetch('/chat/enviar/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+            },
+            body: JSON.stringify({ message: text, session_id: SESSION_ID }),
+        });
+
+        const data = await resp.json();
+        typing.remove();
+
+        if (data.response) {
+            addBubble('assistant', data.response);
+        }
+    } catch (e) {
+        typing.remove();
+        addBubble('assistant', 'Desculpe, ocorreu um erro. Tente novamente.');
+    }
+}
+
+function sendSuggestion(text) {
+    input.value = text;
+    sendMessage(text);
+}
+
+form.addEventListener('submit', e => {
+    e.preventDefault();
+    sendMessage(input.value);
+});
+
+input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage(input.value);
+    }
+});
+
+scrollToBottom();
+</script>
+{% endblock %}

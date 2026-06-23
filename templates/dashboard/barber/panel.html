@@ -1,0 +1,73 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block title %}Meu Painel{% endblock %}
+{% block page_title %}Meu Painel — {{ barber.public_name }}{% endblock %}
+{% block nav_barber_home %}active{% endblock %}
+
+{% block content %}
+<p class="panel-date">Hoje, {{ today|date:"d \d\e F \d\e Y" }}</p>
+
+<!-- Agendamentos de Hoje -->
+<div class="panel-card">
+    <div class="panel-card-header">
+        <h2 class="panel-card-title">Agenda de Hoje</h2>
+        <span class="badge badge-count">{{ bookings_today|length }}</span>
+    </div>
+    <div class="panel-card-body">
+        {% if bookings_today %}
+        <div class="booking-list">
+            {% for b in bookings_today %}
+            <div class="booking-item booking-item-{{ b.status }}">
+                <div class="booking-time">{{ b.start_time|time:"H:i" }}</div>
+                <div class="booking-info">
+                    <span class="booking-name">{{ b.customer_name }}</span>
+                    <span class="booking-phone">{{ b.customer_phone }}</span>
+                    <span class="booking-service">{{ b.service.name }} ({{ b.service.duration_minutes }} min)</span>
+                </div>
+                <div class="booking-actions">
+                    <span class="badge badge-{{ b.status }}">{{ b.get_status_display }}</span>
+                    {% if b.status == 'pending' %}
+                    <a href="/painel/barbeiro/agendamento/{{ b.pk }}/status/confirmed/" class="btn btn-gold btn-xs">Confirmar</a>
+                    {% endif %}
+                    {% if b.status in 'pending,confirmed' %}
+                    <a href="/painel/barbeiro/agendamento/{{ b.pk }}/status/completed/" class="btn btn-outline btn-xs">Concluir</a>
+                    <a href="/painel/barbeiro/agendamento/{{ b.pk }}/status/no_show/" class="btn btn-danger btn-xs">Faltou</a>
+                    <a href="/painel/barbeiro/agendamento/{{ b.pk }}/status/cancelled/"
+                       onclick="return confirm('Cancelar este agendamento?')"
+                       class="btn btn-danger btn-xs">Cancelar</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="empty-text">Nenhum agendamento para hoje. 🎉</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Próximos Agendamentos -->
+{% if upcoming %}
+<div class="panel-card">
+    <div class="panel-card-header">
+        <h2 class="panel-card-title">Próximos Agendamentos</h2>
+    </div>
+    <div class="panel-card-body">
+        <div class="booking-list">
+            {% for b in upcoming %}
+            <div class="booking-item">
+                <div class="booking-time">
+                    {{ b.date|date:"d/m" }}<br>
+                    <small>{{ b.start_time|time:"H:i" }}</small>
+                </div>
+                <div class="booking-info">
+                    <span class="booking-name">{{ b.customer_name }}</span>
+                    <span class="booking-service">{{ b.service.name }}</span>
+                </div>
+                <span class="badge badge-{{ b.status }}">{{ b.get_status_display }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

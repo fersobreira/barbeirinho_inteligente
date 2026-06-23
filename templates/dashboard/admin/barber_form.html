@@ -1,0 +1,46 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block nav_admin_barbers %}active{% endblock %}
+
+{% block content %}
+<div class="panel-card">
+    <div class="panel-card-header">
+        <h2 class="panel-card-title">{{ title }}</h2>
+        <a href="/painel/admin/barbeiros/" class="btn btn-outline btn-sm">← Voltar</a>
+    </div>
+    <div class="panel-card-body">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {% if not barber %}
+            <!-- Somente no cadastro novo -->
+            <div class="form-section-label">Dados de acesso</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Usuário *</label>
+                    <input type="text" name="username" class="form-input" placeholder="nome_usuario" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Senha *</label>
+                    <input type="password" name="password" class="form-input" placeholder="Mínimo 6 caracteres" required>
+                </div>
+            </div>
+            <div class="form-section-label">Perfil do Barbeiro</div>
+            {% endif %}
+
+            {% for field in form %}
+            <div class="form-group">
+                <label class="form-label">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                <p class="form-error">{{ field.errors.0 }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <button type="submit" class="btn btn-gold">Salvar</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

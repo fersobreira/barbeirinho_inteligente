@@ -1,0 +1,33 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% load core_extras %}
+{% block title %}Minha Agenda{% endblock %}
+{% block page_title %}Agenda Semanal{% endblock %}
+{% block nav_barber_schedule %}active{% endblock %}
+
+{% block content %}
+<div class="week-grid">
+    {% for day in week_days %}
+    <div class="week-day {% if day == today %}week-day-today{% endif %}">
+        <div class="week-day-header">
+            <span class="week-day-name">{{ day|date:"D" }}</span>
+            <span class="week-day-date">{{ day|date:"d/m" }}</span>
+        </div>
+        <div class="week-day-bookings">
+            {% with day_bookings=bookings_by_day|get_item:day %}
+            {% if day_bookings %}
+                {% for b in day_bookings %}
+                <div class="week-booking week-booking-{{ b.status }}">
+                    <span class="week-booking-time">{{ b.start_time|time:"H:i" }}</span>
+                    <span class="week-booking-name">{{ b.customer_name }}</span>
+                    <span class="week-booking-service">{{ b.service.name }}</span>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="week-empty">Livre</p>
+            {% endif %}
+            {% endwith %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

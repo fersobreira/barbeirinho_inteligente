@@ -1,0 +1,93 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block title %}Agendamentos{% endblock %}
+{% block page_title %}Agendamentos{% endblock %}
+{% block nav_admin_bookings %}active{% endblock %}
+
+{% block content %}
+<!-- Filtros -->
+<div class="panel-card">
+    <div class="panel-card-header">
+        <h2 class="panel-card-title">Filtrar Agendamentos</h2>
+        <a href="/painel/admin/agendamentos/novo/" class="btn btn-gold btn-sm">+ Novo Agendamento</a>
+    </div>
+    <form method="get" class="filters-form">
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Data</label>
+                <input type="date" name="date" value="{{ date_filter|default:'' }}" class="form-input">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Barbeiro</label>
+                <select name="barber" class="form-input">
+                    <option value="">Todos</option>
+                    {% for b in barbers %}
+                    <option value="{{ b.pk }}" {% if barber_filter == b.pk|stringformat:'s' %}selected{% endif %}>{{ b.public_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Status</label>
+                <select name="status" class="form-input">
+                    <option value="">Todos</option>
+                    {% for val, label in status_choices %}
+                    <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group form-group-btn">
+                <button type="submit" class="btn btn-gold">Filtrar</button>
+                <a href="/painel/admin/agendamentos/" class="btn btn-outline">Limpar</a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Tabela -->
+<div class="panel-card">
+    <div class="panel-card-body">
+        {% if bookings %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Data/Hora</th>
+                        <th>Cliente</th>
+                        <th>Serviço</th>
+                        <th>Barbeiro</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in bookings %}
+                    <tr>
+                        <td>
+                            <strong>{{ b.date|date:"d/m/Y" }}</strong><br>
+                            <small>{{ b.start_time|time:"H:i" }} — {{ b.end_time|time:"H:i" }}</small>
+                        </td>
+                        <td>
+                            <strong>{{ b.customer_name }}</strong><br>
+                            <small>{{ b.customer_phone }}</small>
+                        </td>
+                        <td>{{ b.service.name }}</td>
+                        <td>{{ b.barber.public_name }}</td>
+                        <td><span class="badge badge-{{ b.status }}">{{ b.get_status_display }}</span></td>
+                        <td>
+                            <a href="/painel/admin/agendamentos/{{ b.pk }}/editar/" class="btn btn-outline btn-xs">Editar</a>
+                            {% if b.status != 'cancelled' and b.status != 'completed' %}
+                            <a href="/painel/admin/agendamentos/{{ b.pk }}/cancelar/"
+                               onclick="return confirm('Cancelar este agendamento?')"
+                               class="btn btn-danger btn-xs">Cancelar</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="empty-text">Nenhum agendamento encontrado.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

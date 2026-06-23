@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Acesso Restrito — {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="auth-logo">💈</div>
+            <h1 class="auth-title">Acesso</h1>
+            <p class="auth-subtitle">Área restrita para barbeiros e administradores</p>
+        </div>
+
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="id_username" class="form-label">Usuário</label>
+                <input type="text" name="username" id="id_username"
+                       class="form-input" placeholder="seu_usuario" autofocus required>
+            </div>
+            <div class="form-group">
+                <label for="id_password" class="form-label">Senha</label>
+                <input type="password" name="password" id="id_password"
+                       class="form-input" placeholder="••••••••" required>
+            </div>
+
+            {% if messages %}
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+            {% endif %}
+
+            <button type="submit" class="btn btn-gold btn-full btn-lg">Entrar</button>
+        </form>
+
+        <div class="auth-back">
+            <a href="/">← Voltar ao site</a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

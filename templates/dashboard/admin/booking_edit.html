@@ -1,0 +1,81 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block nav_admin_bookings %}active{% endblock %}
+
+{% block content %}
+<div class="panel-card">
+    <div class="panel-card-header">
+        <h2 class="panel-card-title">{{ title }}</h2>
+        <a href="/painel/admin/agendamentos/" class="btn btn-outline btn-sm">← Voltar</a>
+    </div>
+
+    <!-- Troca rápida de status -->
+    <div class="panel-card-body" style="border-bottom:1px solid var(--color-border); padding-bottom:20px; margin-bottom:0;">
+        <p class="form-label" style="margin-bottom:10px;">Trocar status rapidamente:</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            {% for val, label in status_choices %}
+            <a href="/painel/admin/agendamentos/{{ booking.pk }}/status/{{ val }}/"
+               class="btn btn-sm {% if booking.status == val %}btn-gold{% else %}btn-outline{% endif %}">
+               {{ label }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="panel-card-body">
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-row">
+                {% for field in form %}
+                <div class="form-group {% if field.name in 'notes,customer_email' %}form-group-full{% endif %}">
+                    <label class="form-label">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                    <p class="form-error">{{ field.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% if form.non_field_errors %}
+            <div class="alert alert-error">{{ form.non_field_errors }}</div>
+            {% endif %}
+            <div style="display:flex; gap:12px; margin-top:20px;">
+                <button type="submit" class="btn btn-gold">Salvar Alterações</button>
+                <a href="/painel/admin/agendamentos/" class="btn btn-outline">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Info do agendamento atual -->
+<div class="panel-card">
+    <div class="panel-card-header">
+        <h2 class="panel-card-title">Dados atuais do agendamento</h2>
+    </div>
+    <div class="panel-card-body">
+        <div class="confirm-details" style="margin:0;">
+            <div class="confirm-row"><span class="confirm-label">Cliente</span><span class="confirm-value">{{ booking.customer_name }}</span></div>
+            <div class="confirm-row"><span class="confirm-label">WhatsApp</span>
+                <span class="confirm-value">
+                    <a href="https://wa.me/55{{ booking.customer_phone|cut:' '|cut:'('|cut:')'|cut:'-' }}" target="_blank" class="btn btn-gold btn-xs">{{ booking.customer_phone }}</a>
+                </span>
+            </div>
+            <div class="confirm-row"><span class="confirm-label">Serviço</span><span class="confirm-value">{{ booking.service.name }}</span></div>
+            <div class="confirm-row"><span class="confirm-label">Barbeiro</span><span class="confirm-value">{{ booking.barber.public_name }}</span></div>
+            <div class="confirm-row"><span class="confirm-label">Data/Hora</span><span class="confirm-value">{{ booking.date|date:"d/m/Y" }} — {{ booking.start_time|time:"H:i" }} às {{ booking.end_time|time:"H:i" }}</span></div>
+            <div class="confirm-row"><span class="confirm-label">Valor</span><span class="confirm-value gold">R$ {{ booking.service.price }}</span></div>
+            <div class="confirm-row"><span class="confirm-label">Status</span><span class="confirm-value"><span class="badge badge-{{ booking.status }}">{{ booking.get_status_display }}</span></span></div>
+            <div class="confirm-row"><span class="confirm-label">Origem</span><span class="confirm-value">{{ booking.get_source_display }}</span></div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.form-group-full { grid-column: 1 / -1; }
+.confirm-details { border:none; padding:0; }
+</style>
+{% endblock %}
